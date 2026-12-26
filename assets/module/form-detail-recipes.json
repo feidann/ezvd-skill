@@ -1,0 +1,145 @@
+{
+  "form-shell": {
+    "title": "表单分区和操作栏",
+    "module": "pattern",
+    "routes": ["basic-form", "step-form", "advanced-form"],
+    "spec": "module/form-detail-recipes.md",
+    "rule": "只装配一个 PageFrame。同页分组优先用支持 sheet 的 PageFrame，footer 与正文共享面板。分步时保留步骤区操作栏。",
+    "slots": {
+      "frame": {"kind": "fixed", "component": "PageFrame", "bind": ["title", "description", "layout", "footer", "children"]},
+      "body": {"kind": "content", "source": "应用提供表单、分组标题和说明，分步时使用当前步骤正文。", "required": true},
+      "summary": {"kind": "content", "source": "按当前状态推导必填进度、行数或步骤提示", "optional": true},
+      "buttons": {"kind": "fixed", "component": "Cluster", "props": {"gap": "xs"}}
+    }
+  },
+  "detail-header": {
+    "title": "单据标题与审批操作",
+    "module": "page-header",
+    "routes": ["profile-basic", "profile-advanced"],
+    "spec": "module/form-detail-recipes.md",
+    "rule": "审批权限与单据状态共同决定可用动作。提交成功后刷新摘要、审批节点与日志。",
+    "slots": {
+      "frame": {"kind": "fixed", "component": "PageFrame", "bind": ["title", "description", "extra", "children"]},
+      "status": {"kind": "fixed", "component": "Badge", "props": {"size": "xs"}, "bind": ["variant", "children"], "optional": true},
+      "meta": {"kind": "content", "source": "单号、发起时间或服务周期、项目或合同编号", "required": true},
+      "copy": {"kind": "fixed", "component": "Button", "props": {"type": "button", "variant": "ghost", "size": "icon-sm"}, "bind": ["aria-label", "onClick", "children"], "optional": true},
+      "export": {"kind": "fixed", "component": "Button", "props": {"type": "button", "variant": "secondary"}, "bind": ["leadingIcon", "onClick", "children"], "optional": true},
+      "decision": {"kind": "content", "source": "当前用户可执行的审批动作", "optional": true},
+      "reject": {"kind": "fixed", "component": "Button", "props": {"type": "button", "variant": "secondary"}, "bind": ["disabled", "onClick", "children"], "optional": true, "parent": "decision"},
+      "approve": {"kind": "fixed", "component": "Button", "props": {"type": "button"}, "bind": ["disabled", "onClick", "children"], "optional": true, "parent": "decision"}
+    }
+  },
+  "resource-summary": {
+    "title": "资源申请摘要",
+    "module": "metric-card-group",
+    "routes": ["profile-basic"],
+    "spec": "module/form-detail-recipes.md",
+    "rule": "行数、申请数量和类别数分别计算。申请额和实批额分别展示。",
+    "slots": {
+      "grid": {"kind": "fixed", "component": "Grid", "props": {"columns": 4}},
+      "metric": {"kind": "fixed", "component": "Metric", "props": {"size": "compact", "animate": true}, "bind": ["label", "value", "unit", "hint"]},
+      "items": {"kind": "content", "source": "申请预算、资源数量和类别、已用时间、当前节点与业务状态", "required": true}
+    }
+  },
+  "subscription-plan": {
+    "title": "订阅方案",
+    "module": "card-based-module",
+    "routes": ["profile-advanced"],
+    "spec": "module/form-detail-recipes.md",
+    "rule": "年度金额与计费单位匹配。默认使用 InfoList，已有三列上下排版显式选择 DescList。",
+    "slots": {
+      "container": {"kind": "fixed", "component": "Card", "bind": ["title", "extra", "children"]},
+      "cycle": {"kind": "fixed", "component": "Tag", "props": {"appearance": "subtle", "size": "xs"}, "bind": ["children"], "optional": true},
+      "price": {"kind": "fixed", "component": "Metric", "props": {"variant": "plain", "size": "compact", "animate": true}, "bind": ["label", "value", "unit"]},
+      "terms": {"kind": "choice", "allowed": ["InfoList", "DescList"], "default": ["InfoList"], "presets": {"InfoList": {"variant": "divided"}, "DescList": {"columns": 3}}, "optional": true, "bind": ["items"]}
+    }
+  },
+  "quota-usage": {
+    "title": "配额分配",
+    "module": "card-based-module",
+    "routes": ["profile-advanced"],
+    "spec": "module/form-detail-recipes.md",
+    "rule": "真实用量与上限同单位。没有上限或上限为零时仅保留文字。",
+    "slots": {
+      "container": {"kind": "fixed", "component": "Card", "bind": ["title", "extra", "children"]},
+      "receipt": {"kind": "fixed", "component": "Button", "props": {"type": "button", "variant": "ghost"}, "bind": ["onClick", "children"], "optional": true},
+      "rows": {"kind": "content", "source": "按资源提供 label、used、limit 和单位。无上限传 null。", "required": true},
+      "progress": {"kind": "fixed", "component": "Progress", "props": {"variant": "ticks", "tickCount": 80}, "bind": ["value", "label"], "optional": true},
+      "empty": {"kind": "fixed", "component": "Empty", "bind": ["children"]}
+    }
+  },
+  "detail-tabs": {
+    "layout": {"source": "layout/template-layout/regions.tsx", "component": "DetailRegion", "includes": ["container", "tabs"]},
+    "title": "详情主栏",
+    "module": "card-based-module",
+    "routes": ["profile-basic", "profile-advanced"],
+    "spec": "module/form-detail-recipes.md",
+    "rule": "只在有多个可见分区时显示页签。切换时保留审批状态。",
+    "slots": {
+      "container": {"kind": "fixed", "component": "Card", "bind": ["children"]},
+      "tabs": {"kind": "fixed", "component": "Tabs", "props": {"appearance": "underline", "size": "sm"}, "bind": ["aria-label", "options", "value", "onValueChange"], "optional": true},
+      "body": {"kind": "content", "source": "按当前页签渲染一个明细表、信息组、附件表或日志表。", "required": true}
+    }
+  },
+  "resource-ledger": {
+    "title": "资源明细与合计",
+    "module": "table-module",
+    "routes": ["profile-basic"],
+    "spec": "module/form-detail-recipes.md",
+    "rule": "行键唯一。按资源记录计算数量、类别与金额，分页时区分当前页与全单。",
+    "slots": {
+      "table": {"kind": "fixed", "component": "DataTable", "props": {"density": "content", "headerAppearance": "subtle", "stickyHeader": true, "framed": true, "size": "mini"}, "bind": ["rowKey", "columns", "dataSource", "aria-label"]},
+      "rows": {"kind": "content", "source": "资源 id、名称、规格、类别、单价、数量和金额。合计使用同币种原始数值。", "required": true},
+      "category": {"kind": "fixed", "component": "Tag", "props": {"appearance": "subtle", "size": "xs"}, "bind": ["children"], "optional": true},
+      "totals": {"kind": "content", "source": "校验状态及对应金额口径", "optional": true},
+      "empty": {"kind": "fixed", "component": "Empty", "bind": ["children"]}
+    }
+  },
+  "detail-info": {
+    "title": "单据信息分组",
+    "module": "pattern",
+    "routes": ["profile-basic", "profile-advanced"],
+    "spec": "module/form-detail-recipes.md",
+    "rule": "每个语义分组使用一个带标题的 section，长值可换行。保留零值，枚举显示业务名称。",
+    "slots": {
+      "groups": {"kind": "content", "source": "每组标题与 label、value 列表。按权限处理人员、编号与敏感字段。", "required": true},
+      "info": {"kind": "fixed", "component": "InfoList", "props": {"variant": "divided"}, "bind": ["items"]},
+      "avatar": {"kind": "fixed", "component": "Avatar", "props": {"size": "mini"}, "optional": true},
+      "fallback": {"kind": "fixed", "component": "AvatarFallback", "bind": ["children"], "parent": "avatar"},
+      "tag": {"kind": "fixed", "component": "Tag", "props": {"appearance": "subtle", "size": "xs"}, "bind": ["children"], "optional": true},
+      "tags": {"kind": "fixed", "component": "Cluster", "props": {"gap": "xs"}, "optional": true, "parent": "tag"},
+      "copy": {"kind": "fixed", "component": "Button", "props": {"type": "button", "variant": "ghost", "size": "icon-sm"}, "bind": ["aria-label", "onClick", "children"], "optional": true},
+      "compliance": {"kind": "content", "source": "高级详情可选合规摘要，包含校验时间、依据和结论。", "optional": true},
+      "conclusion": {"kind": "fixed", "component": "Badge", "props": {"size": "xs"}, "bind": ["variant", "children"], "optional": true, "parent": "compliance"}
+    }
+  },
+  "evidence-files": {
+    "title": "单据附件表",
+    "module": "table-module",
+    "routes": ["profile-basic"],
+    "spec": "module/form-detail-recipes.md",
+    "rule": "附件按文件 id 预览。按权限提供入口，无附件时只显示本分区的空状态。",
+    "slots": {
+      "table": {"kind": "fixed", "component": "DataTable", "props": {"density": "content", "headerAppearance": "subtle", "stickyHeader": true, "framed": true, "size": "mini"}, "bind": ["rowKey", "columns", "dataSource", "aria-label"]},
+      "rows": {"kind": "content", "source": "附件 id、文件名、类型、大小、上传时间", "required": true},
+      "kind": {"kind": "fixed", "component": "Tag", "props": {"appearance": "subtle", "size": "xs"}, "bind": ["children"], "optional": true},
+      "preview": {"kind": "fixed", "component": "Button", "props": {"type": "button", "variant": "link", "size": "xs"}, "bind": ["aria-label", "onClick", "children"], "optional": true},
+      "empty": {"kind": "fixed", "component": "Empty", "bind": ["children"]}
+    }
+  },
+  "audit-log": {
+    "title": "操作日志",
+    "module": "table-module",
+    "routes": ["profile-advanced"],
+    "spec": "module/form-detail-recipes.md",
+    "rule": "按事件排序。日志只读，结果由服务端事件决定。",
+    "slots": {
+      "table": {"kind": "fixed", "component": "DataTable", "props": {"density": "content", "headerAppearance": "subtle", "stickyHeader": true, "framed": true, "size": "mini"}, "bind": ["rowKey", "columns", "dataSource", "aria-label"]},
+      "rows": {"kind": "content", "source": "事件 id、操作、操作人、结果、时间与备注", "required": true},
+      "avatar": {"kind": "fixed", "component": "Avatar", "props": {"size": "mini"}, "optional": true},
+      "fallback": {"kind": "fixed", "component": "AvatarFallback", "bind": ["children"], "parent": "avatar"},
+      "status": {"kind": "fixed", "component": "Badge", "props": {"size": "xs"}, "bind": ["variant", "children"], "optional": true},
+      "empty": {"kind": "fixed", "component": "Empty", "bind": ["children"]}
+    }
+  }
+}

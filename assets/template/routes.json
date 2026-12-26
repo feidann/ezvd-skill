@@ -1,0 +1,86 @@
+{
+  "analysis": {
+    "template": "dashboard/analysis.md",
+    "demo": "apps/demo/src/pro/pages/dashboard/analysis/index.tsx"
+  },
+  "workspace": {
+    "template": "dashboard/workspace.md",
+    "demo": "apps/demo/src/pro/pages/dashboard/workspace/index.tsx"
+  },
+  "basic-form": {
+    "template": "form/basic-form.md",
+    "demo": "apps/demo/src/pro/pages/form/basic-form.tsx"
+  },
+  "step-form": {
+    "template": "form/step-form.md",
+    "demo": "apps/demo/src/pro/pages/form/step-form.tsx"
+  },
+  "advanced-form": {
+    "template": "form/advanced-form.md",
+    "demo": "apps/demo/src/pro/pages/form/advanced-form.tsx"
+  },
+  "search-articles": {
+    "template": "list/search-list/search-articles.md",
+    "demo": "apps/demo/src/pro/pages/list/search-list/search-articles.tsx"
+  },
+  "search-projects": {
+    "template": "list/search-list/search-projects.md",
+    "demo": "apps/demo/src/pro/pages/list/search-list/search-projects.tsx"
+  },
+  "search-applications": {
+    "template": "list/search-list/search-applications.md",
+    "demo": "apps/demo/src/pro/pages/list/search-list/search-applications.tsx"
+  },
+  "table-list": {
+    "template": "list/table-list.md",
+    "demo": "apps/demo/src/pro/pages/list/table-list/index.tsx"
+  },
+  "task-ledger": {
+    "template": "list/task-ledger.md",
+    "demo": "apps/demo/src/pro/pages/list/task-ledger/index.tsx"
+  },
+  "basic-list": {
+    "template": "list/basic-list.md",
+    "demo": "apps/demo/src/pro/pages/list/basic-list/index.tsx"
+  },
+  "card-list": {
+    "template": "list/card-list.md",
+    "demo": "apps/demo/src/pro/pages/list/card-list/index.tsx"
+  },
+  "profile-basic": {
+    "template": "detail/profile-basic.md",
+    "demo": "apps/demo/src/pro/pages/detail/profile-basic.tsx"
+  },
+  "profile-advanced": {
+    "template": "detail/profile-advanced.md",
+    "demo": "apps/demo/src/pro/pages/detail/profile-advanced.tsx"
+  },
+  "result-success": {
+    "template": "result/result-success.md",
+    "demo": "apps/demo/src/pro/pages/result/result-success.tsx"
+  },
+  "result-fail": {
+    "template": "result/result-fail.md",
+    "demo": "apps/demo/src/pro/pages/result/result-fail.tsx"
+  },
+  "exception-403": {
+    "template": "exception/exception-403.md",
+    "demo": "apps/demo/src/pro/pages/exception/index.tsx"
+  },
+  "exception-404": {
+    "template": "exception/exception-404.md",
+    "demo": "apps/demo/src/pro/pages/exception/index.tsx"
+  },
+  "exception-500": {
+    "template": "exception/exception-500.md",
+    "demo": "apps/demo/src/pro/pages/exception/index.tsx"
+  },
+  "account-center": {
+    "template": "account/account-center.md",
+    "demo": "apps/demo/src/pro/pages/account/account-center.tsx"
+  },
+  "account-settings": {
+    "template": "account/account-settings.md",
+    "demo": "apps/demo/src/pro/pages/account/account-settings.tsx"
+  }
+}

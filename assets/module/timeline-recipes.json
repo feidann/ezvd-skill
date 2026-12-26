@@ -1,0 +1,33 @@
+{
+  "package": "@easyv/theme-variables-react",
+  "recipes": {
+    "team-activity": {
+      "title": "团队动态",
+      "routes": ["workspace"],
+      "spec": "module/timeline-recipes.md",
+      "module": "list-module",
+      "container": { "component": "Card", "props": { "variant": "compact" } },
+      "slots": {
+        "title": { "kind": "content", "required": true },
+        "description": { "kind": "content" },
+        "extra": { "kind": "content", "source": "eventCount" },
+        "body": { "kind": "fixed", "component": "Timeline", "props": { "variant": "grouped" }, "data": "groups", "type": "TimelineGroup" },
+        "empty": { "kind": "fixed", "component": "Empty" }
+      }
+    },
+    "approval-flow": {
+      "title": "审批流转",
+      "routes": ["profile-basic", "profile-advanced"],
+      "spec": "module/timeline-recipes.md",
+      "module": "card-based-module",
+      "container": { "component": "Card", "props": {} },
+      "slots": {
+        "title": { "kind": "content", "required": true },
+        "extra": { "kind": "fixed", "component": "Badge", "props": { "size": "xs" } },
+        "body": { "kind": "fixed", "component": "Timeline", "props": { "variant": "approval" }, "data": "items", "type": "ApprovalTimelineItem" },
+        "owner": { "kind": "choice", "allowed": ["Avatar", "Badge", "Button"], "multiple": true },
+        "empty": { "kind": "fixed", "component": "Empty" }
+      }
+    }
+  }
+}

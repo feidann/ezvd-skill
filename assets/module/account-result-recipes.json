@@ -1,0 +1,211 @@
+{
+  "profile-summary": {
+    "title": "身份与内容统计",
+    "module": "pattern",
+    "routes": ["account-center"],
+    "spec": "module/account-result-recipes.md",
+    "rule": "一层 PageFrame 包含概览与下方内容。统计按可见范围汇总，编辑仅对有权限的人开放。",
+    "slots": {
+      "frame": {"kind": "fixed", "component": "PageFrame", "bind": ["title", "children"]},
+      "identity": {"kind": "content", "source": "姓名、签名、组织与所在地，按可见范围提供", "required": true},
+      "avatar": {"kind": "fixed", "component": "Avatar", "props": {"size": "lg"}, "bind": ["children"]},
+      "image": {"kind": "fixed", "component": "AvatarImage", "bind": ["src", "alt"], "optional": true, "parent": "avatar"},
+      "fallback": {"kind": "fixed", "component": "AvatarFallback", "bind": ["children"], "parent": "avatar"},
+      "role": {"kind": "fixed", "component": "Badge", "props": {"size": "xs", "variant": "neutral"}, "bind": ["children"], "optional": true},
+      "metrics": {"kind": "fixed", "component": "Metric", "props": {"animate": true, "variant": "plain", "size": "mini", "labelPosition": "bottom"}, "bind": ["label", "value"], "optional": true},
+      "edit": {"kind": "fixed", "component": "Button", "props": {"variant": "secondary"}, "bind": ["onClick", "children"], "optional": true}
+    }
+  },
+  "profile-content": {
+    "title": "个人内容页签",
+    "module": "card-based-module",
+    "routes": ["account-center"],
+    "spec": "module/account-result-recipes.md",
+    "rule": "只装配当前页签，分别调用 article-list（省略 container）、application-card 或 project-card。空集合只展示一个 Empty。",
+    "slots": {
+      "card": {"kind": "fixed", "component": "Card", "props": {"variant": "compact"}, "bind": ["children"]},
+      "tabs": {"kind": "fixed", "component": "Tabs", "props": {"appearance": "underline", "size": "sm"}, "bind": ["aria-label", "value", "onValueChange", "options"]},
+      "feed": {"kind": "content", "source": "文章、应用或项目的可见集合与总数，条目按稳定 id 标识", "required": true},
+      "empty": {"kind": "fixed", "component": "Empty"}
+    }
+  },
+  "profile-aside": {
+    "title": "擅长与常合作的人",
+    "module": "card-based-module",
+    "routes": ["account-center"],
+    "spec": "module/account-result-recipes.md",
+    "rule": "按可见数据选择辅助卡，两组都为空时省略整个模块及侧栏占位。",
+    "slots": {
+      "stack": {"kind": "fixed", "component": "Stack", "props": {"gap": "sm"}, "bind": ["children"]},
+      "skills": {"kind": "fixed", "component": "Card", "props": {"variant": "compact"}, "bind": ["title", "children"], "optional": true},
+      "tags": {"kind": "fixed", "component": "Cluster", "props": {"gap": "2xs"}, "bind": ["children"], "parent": "skills"},
+      "tag": {"kind": "fixed", "component": "Tag", "props": {"appearance": "subtle", "size": "xs"}, "bind": ["children"], "parent": "tags"},
+      "team": {"kind": "fixed", "component": "Card", "props": {"variant": "compact"}, "bind": ["title", "extra", "children"], "optional": true},
+      "people": {"kind": "content", "source": "合作者 id、姓名和角色，extra 展示可见人数", "required": true, "parent": "team"},
+      "avatar": {"kind": "fixed", "component": "Avatar", "props": {"size": "mini"}, "bind": ["children"], "parent": "team"},
+      "fallback": {"kind": "fixed", "component": "AvatarFallback", "bind": ["children"], "parent": "avatar"}
+    }
+  },
+  "settings-shell": {
+    "title": "个人设置导航与面板",
+    "module": "pattern",
+    "routes": ["account-settings"],
+    "spec": "module/account-result-recipes.md",
+    "rule": "同一外框内只渲染所选面板，导航与正文共享底边。只有资料编辑显示保存栏。",
+    "slots": {
+      "frame": {"kind": "fixed", "component": "PageFrame", "bind": ["title", "description", "children"]},
+      "menu": {"kind": "fixed", "component": "SidebarMenu", "bind": ["children"]},
+      "item": {"kind": "fixed", "component": "SidebarMenuItem", "bind": ["children"], "parent": "menu"},
+      "button": {"kind": "fixed", "component": "SidebarMenuButton", "props": {"appearance": "subtle", "iconSize": "inherit"}, "bind": ["icon", "active", "onClick", "children"], "parent": "item"},
+      "panel": {"kind": "content", "source": "按权限选择资料、安全、绑定、消息通知。每类消息独立配置多渠道时继续装配 notification-matrix。仅业务明确开放时单列注销入口。", "required": true}
+    }
+  },
+  "profile-editor": {
+    "title": "基本资料与偏好",
+    "module": "pattern",
+    "routes": ["account-settings"],
+    "spec": "module/account-result-recipes.md",
+    "rule": "已保存快照与编辑草稿分离。提交成功再更新快照，撤销只恢复资料草稿。",
+    "slots": {
+      "form": {"kind": "content", "source": "带 id 和 onSubmit 的表单，含分组说明、校验、未保存提示", "required": true},
+      "avatar": {"kind": "fixed", "component": "Avatar", "props": {"size": "lg"}, "bind": ["aria-labelledby", "children"], "optional": true},
+      "image": {"kind": "fixed", "component": "AvatarImage", "props": {"alt": ""}, "bind": ["src"], "parent": "avatar"},
+      "fallback": {"kind": "fixed", "component": "AvatarFallback", "bind": ["children"], "parent": "avatar"},
+      "tools": {"kind": "fixed", "component": "Cluster", "props": {"gap": "2xs"}, "bind": ["children"], "parent": "avatar"},
+      "upload": {"kind": "fixed", "component": "Button", "props": {"type": "button", "variant": "secondary", "size": "sm"}, "bind": ["leadingIcon", "onClick", "children"], "parent": "tools"},
+      "remove": {"kind": "fixed", "component": "Button", "props": {"type": "button", "variant": "ghost", "size": "sm"}, "bind": ["disabled", "onClick", "children"], "optional": true, "parent": "tools"},
+      "grid": {"kind": "fixed", "component": "Grid", "props": {"columns": 2, "gap": "md", "responsive": false}, "bind": ["children", "className"]},
+      "field": {"kind": "fixed", "component": "Field", "bind": ["children"]},
+      "label": {"kind": "fixed", "component": "FieldLabel", "bind": ["htmlFor", "children"]},
+      "hint": {"kind": "fixed", "component": "FieldDescription", "bind": ["children"], "optional": true},
+      "error": {"kind": "fixed", "component": "FieldError", "bind": ["children"]},
+      "input": {"kind": "fixed", "component": "Input", "bind": ["placeholder", "id", "value", "onChange"]},
+      "email": {"kind": "fixed", "component": "Input", "props": {"disabled": true}, "bind": ["id", "value", "trailingIcon"], "optional": true},
+      "bio": {"kind": "fixed", "component": "Input", "props": {"variant": "textarea", "maxLength": 80}, "bind": ["placeholder", "id", "value", "onChange"], "optional": true},
+      "select": {"kind": "fixed", "component": "Select", "bind": ["id", "options", "value", "onValueChange"], "optional": true},
+      "actions": {"kind": "fixed", "component": "Cluster", "props": {"gap": "xs"}, "bind": ["children"]},
+      "undo": {"kind": "fixed", "component": "Button", "props": {"type": "button", "variant": "ghost"}, "bind": ["disabled", "onClick", "children"]},
+      "save": {"kind": "fixed", "component": "Button", "props": {"type": "submit", "variant": "primary"}, "bind": ["form", "disabled", "children"]}
+    }
+  },
+  "account-security": {
+    "title": "登录安全与设备",
+    "module": "list-module",
+    "routes": ["account-settings"],
+    "spec": "module/account-result-recipes.md",
+    "rule": "验证方式和设备列表分组。标明当前设备，退出操作只作用于其他会话。",
+    "slots": {
+      "methods": {"kind": "content", "source": "登录与验证方式、脱敏说明和可用操作", "required": true},
+      "status": {"kind": "fixed", "component": "Badge", "props": {"size": "xs"}, "bind": ["variant", "children"], "optional": true},
+      "change": {"kind": "fixed", "component": "Button", "props": {"variant": "secondary", "size": "sm"}, "bind": ["onClick", "children"], "optional": true},
+      "devices": {"kind": "content", "source": "可见会话 id、设备、最近活动、是否当前会话", "optional": true},
+      "current": {"kind": "fixed", "component": "Badge", "props": {"size": "xs", "variant": "info"}, "bind": ["children"], "parent": "devices"},
+      "signOut": {"kind": "fixed", "component": "Button", "props": {"variant": "ghost", "size": "sm"}, "bind": ["onClick", "children"], "optional": true, "parent": "devices"},
+      "signOutOthers": {"kind": "fixed", "component": "Button", "props": {"variant": "ghost", "size": "sm"}, "bind": ["onClick", "children"], "optional": true, "parent": "devices"}
+    }
+  },
+  "account-bindings": {
+    "title": "第三方账号绑定",
+    "module": "list-module",
+    "routes": ["account-settings"],
+    "spec": "module/account-result-recipes.md",
+    "rule": "按渠道展示绑定状态。绑定与解绑互斥，状态未知时等待核实。",
+    "slots": {
+      "providers": {"kind": "content", "source": "可用渠道、绑定状态与脱敏账号说明", "required": true},
+      "bound": {"kind": "fixed", "component": "Badge", "props": {"size": "xs", "variant": "success"}, "bind": ["children"], "optional": true},
+      "bind": {"kind": "fixed", "component": "Button", "props": {"variant": "secondary", "size": "sm"}, "bind": ["onClick", "children"], "optional": true},
+      "unbind": {"kind": "fixed", "component": "Button", "props": {"variant": "ghost", "size": "sm"}, "bind": ["onClick", "children"], "optional": true}
+    }
+  },
+  "notification-matrix": {
+    "title": "消息类型与通知渠道",
+    "module": "table-module",
+    "routes": ["account-settings"],
+    "spec": "module/account-result-recipes.md",
+    "rule": "每行一种消息，每列一个渠道。开关独立保存并按单元格恢复失败值。",
+    "slots": {
+      "data": {"kind": "content", "source": "消息类型与渠道的稳定键、名称和布尔值", "required": true},
+      "table": {"kind": "fixed", "component": "Table", "renderer": "NotificationMatrix", "props": {"framed": true, "density": "content", "headerAppearance": "subtle"}, "bind": ["aria-label", "children"]},
+      "header": {"kind": "fixed", "component": "TableHeader", "bind": ["children"]},
+      "row": {"kind": "fixed", "component": "TableRow", "bind": ["children"]},
+      "typeHead": {"kind": "fixed", "component": "TableHead", "props": {"scope": "col"}, "bind": ["children"]},
+      "channelHead": {"kind": "fixed", "component": "TableHead", "props": {"scope": "col", "align": "center"}, "bind": ["children"]},
+      "body": {"kind": "fixed", "component": "TableBody", "bind": ["children"]},
+      "typeCell": {"kind": "fixed", "component": "TableCell", "bind": ["children"]},
+      "channelCell": {"kind": "fixed", "component": "TableCell", "props": {"align": "center"}, "bind": ["children"]},
+      "control": {"kind": "fixed", "component": "Switch", "props": {"size": "sm"}, "bind": ["aria-label", "checked", "onCheckedChange", "disabled"]}
+    }
+  },
+  "account-closure": {
+    "title": "注销账号确认",
+    "module": "pattern",
+    "routes": ["account-settings"],
+    "spec": "module/account-result-recipes.md",
+    "rule": "仅业务明确支持时选用。先展示影响并保留取消路径，必须匹配已保存的非空账号标识并由服务端复核。",
+    "slots": {
+      "consequences": {"kind": "content", "source": "实际影响、限制、取消路径及授权状态", "required": true},
+      "field": {"kind": "fixed", "component": "Field", "bind": ["children"]},
+      "label": {"kind": "fixed", "component": "FieldLabel", "bind": ["htmlFor", "children"]},
+      "confirmation": {"kind": "fixed", "component": "Input", "props": {"autoComplete": "off"}, "bind": ["placeholder", "id", "value", "onChange"]},
+      "confirm": {"kind": "fixed", "component": "Button", "props": {"type": "button", "tone": "danger", "variant": "secondary"}, "bind": ["disabled", "onClick", "children"]}
+    }
+  },
+  "result-success": {
+    "title": "操作成功",
+    "module": "pattern",
+    "routes": ["result-success"],
+    "spec": "module/account-result-recipes.md",
+    "rule": "确认操作完成后展示对象和后续状态。有回执时才提供打印。",
+    "slots": {
+      "result": {"kind": "fixed", "component": "Result", "props": {"variant": "illustrated", "status": "success"}, "bind": ["title", "description", "extra"]},
+      "view": {"kind": "fixed", "component": "Button", "props": {"variant": "primary"}, "bind": ["onClick", "children"]},
+      "print": {"kind": "fixed", "component": "Button", "props": {"variant": "secondary"}, "bind": ["onClick", "children"], "optional": true}
+    }
+  },
+  "result-fail": {
+    "title": "操作失败",
+    "module": "pattern",
+    "routes": ["result-fail"],
+    "spec": "module/account-result-recipes.md",
+    "rule": "主操作指向修正或安全重试。结果未知先核对，禁止直接跳转成功。",
+    "slots": {
+      "result": {"kind": "fixed", "component": "Result", "props": {"variant": "illustrated", "status": "danger"}, "bind": ["title", "description", "extra"]},
+      "recover": {"kind": "fixed", "component": "Button", "props": {"variant": "primary"}, "bind": ["disabled", "onClick", "children"]},
+      "back": {"kind": "fixed", "component": "Button", "props": {"variant": "secondary"}, "bind": ["onClick", "children"], "optional": true}
+    }
+  },
+  "exception-403": {
+    "title": "无权访问",
+    "module": "pattern",
+    "routes": ["exception-403"],
+    "spec": "module/account-result-recipes.md",
+    "rule": "返回有权限的入口，不暴露受限资源。",
+    "slots": {
+      "result": {"kind": "fixed", "component": "Result", "props": {"variant": "illustrated", "code": "403"}, "bind": ["title", "description", "extra"]},
+      "home": {"kind": "fixed", "component": "Button", "props": {"variant": "primary"}, "bind": ["onClick", "children"]}
+    }
+  },
+  "exception-404": {
+    "title": "页面不存在",
+    "module": "pattern",
+    "routes": ["exception-404"],
+    "spec": "module/account-result-recipes.md",
+    "rule": "返回有效首页或上级路由，避免循环。",
+    "slots": {
+      "result": {"kind": "fixed", "component": "Result", "props": {"variant": "illustrated", "code": "404"}, "bind": ["title", "description", "extra"]},
+      "home": {"kind": "fixed", "component": "Button", "props": {"variant": "primary"}, "bind": ["onClick", "children"]}
+    }
+  },
+  "exception-500": {
+    "title": "服务异常",
+    "module": "pattern",
+    "routes": ["exception-500"],
+    "spec": "module/account-result-recipes.md",
+    "rule": "仅安全读取时允许刷新。有刷新时返回为次按钮，省略刷新时返回为主按钮。",
+    "slots": {
+      "result": {"kind": "fixed", "component": "Result", "props": {"variant": "illustrated", "code": "500"}, "bind": ["title", "description", "extra"]},
+      "refresh": {"kind": "fixed", "component": "Button", "props": {"variant": "primary"}, "bind": ["onClick", "children"], "optional": true},
+      "home": {"kind": "fixed", "component": "Button", "bind": ["variant", "onClick", "children"]}
+    }
+  }
+}

@@ -1,0 +1,32 @@
+.ezvd-workspace,.ezvd-workspace-main,.ezvd-priority {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:var(--ui-space-3);
+}
+.ezvd-workspace { container: workspace / inline-size; }
+.ezvd-workspace-main > *, .ezvd-priority > article > div { min-width:0; overflow-wrap:anywhere; }
+.ezvd-priority > article {
+  display:flex;
+  align-items:center;
+  gap:var(--ui-space-3);
+  padding:var(--ui-space-3);
+  border:1px solid var(--ui-color-border-subtle);
+  border-radius:var(--ui-radius-control-lg);
+}
+.ezvd-priority time {
+  display:grid;
+  text-align:center;
+  align-content:center;
+  flex:none;
+  width:calc(2 * var(--ui-space-6));
+  height:calc(2 * var(--ui-space-6));
+  background:var(--ui-color-fill-subtle);
+  border-radius:var(--ui-radius-control-lg);
+}
+.ezvd-priority time strong { font-size:1.5em; line-height:1.1; }
+.ezvd-priority article > div > div { margin-top:var(--ui-space-1); opacity:.72; }
+.ezvd-priority article[data-done=true] > div > strong { text-decoration:line-through; }
+@container workspace (min-width: 54rem) {
+  .ezvd-workspace-main { grid-template-columns:minmax(0,2.15fr) minmax(18.125rem,1fr); }
+  .ezvd-priority { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}

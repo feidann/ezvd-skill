@@ -1,0 +1,22 @@
+.ezvd-funnel { container-type: inline-size; }
+.ezvd-funnel-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(18rem, 32%, 27rem);
+  gap: var(--ui-space-6);
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.ezvd-funnel-stage {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+.ezvd-funnel-stage > [aria-hidden] {
+  flex: none;
+  width: var(--ui-space-2);
+  height: var(--ui-space-2);
+  border-radius: var(--ui-space-0-5);
+}
+@container (max-width: 40rem) {
+  .ezvd-funnel-body { grid-template-columns: minmax(0, 1fr); }
+}

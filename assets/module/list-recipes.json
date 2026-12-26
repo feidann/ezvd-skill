@@ -1,0 +1,158 @@
+{
+  "task-actions": {
+    "title": "任务周期与操作",
+    "module": "page-header",
+    "routes": ["table-list"],
+    "spec": "module/list-recipes.md",
+    "rule": "复用 PageFrame.extra。按权限保留导出、周期和新建。导出使用明确的查询范围。",
+    "slots": {
+      "frame": {"kind": "fixed", "component": "PageFrame", "bind": ["title", "description", "extra", "children"]},
+      "tools": {"kind": "fixed", "component": "Cluster", "props": {"gap": "xs"}},
+      "export": {"kind": "fixed", "component": "Button", "props": {"variant": "secondary"}, "bind": ["leadingIcon", "onClick", "children"], "optional": true},
+      "period": {"kind": "fixed", "component": "Select", "props": {"contentAppearance": "compact"}, "bind": ["options", "value", "onValueChange", "aria-label"], "optional": true},
+      "create": {"kind": "fixed", "component": "Button", "bind": ["leadingIcon", "onClick", "children"], "optional": true}
+    }
+  },
+  "ledger-actions": {
+    "title": "台账摘要与操作",
+    "module": "page-header",
+    "routes": ["task-ledger"],
+    "spec": "module/list-recipes.md",
+    "rule": "唯一 PageFrame 汇总业务范围，按权限新建与导出。导出取全部筛选命中行，空结果禁用。",
+    "slots": {
+      "frame": {"kind": "fixed", "component": "PageFrame", "bind": ["title", "description", "extra", "children"]},
+      "tools": {"kind": "fixed", "component": "Cluster", "props": {"gap": "xs"}, "optional": true},
+      "export": {"kind": "fixed", "component": "Button", "parent": "tools", "props": {"variant": "secondary"}, "bind": ["leadingIcon", "disabled", "onClick", "children"], "optional": true},
+      "create": {"kind": "fixed", "component": "Button", "parent": "tools", "bind": ["leadingIcon", "onClick", "children"], "optional": true}
+    }
+  },
+  "ledger-table": {
+    "title": "业务台账明细与组合筛选",
+    "module": "table-module",
+    "routes": ["task-ledger"],
+    "spec": "module/list-recipes.md",
+    "rule": "先按搜索与普通、高级条件取交集并统计各状态数量，再按状态筛选和分页。密度切换只改变行展示。收起高级条件仍生效。",
+    "slots": {
+      "container": {"kind": "fixed", "component": "Card", "renderer": "TableRegion", "when": "同屏含独立概览或其他明细时用 section，否则用 page", "props": {"variant": "compact"}, "bind": ["aria-label", "children"]},
+      "filters": {"kind": "fixed", "component": "Cluster", "parent": "container", "props": {"gap": "sm"}},
+      "view": {"kind": "fixed", "parent": "filters", "optional": true, "component": "RadioGroup", "props": {"appearance": "segmented", "size": "mini"}, "bind": ["options", "value", "onValueChange", "aria-label"]},
+      "tabs": {"kind": "fixed", "parent": "filters", "component": "Tabs", "props": {"appearance": "text", "size": "sm", "countAppearance": "text"}, "bind": ["options", "value", "onValueChange", "aria-label"]},
+      "tools": {"kind": "fixed", "component": "Cluster", "parent": "container", "props": {"gap": "xs"}},
+      "search": {"kind": "fixed", "parent": "tools", "component": "Input", "props": {"size": "sm", "inheritFontSize": true}, "bind": ["leadingIcon", "placeholder", "value", "onChange", "aria-label"]},
+      "filter": {"kind": "fixed", "parent": "tools", "component": "Select", "props": {"contentAppearance": "compact"}, "bind": ["options", "value", "onValueChange", "aria-label"], "optional": true},
+      "advanced": {"kind": "fixed", "parent": "tools", "component": "Button", "props": {"size": "sm", "variant": "secondary"}, "bind": ["aria-expanded", "trailingIcon", "onClick", "children"], "optional": true},
+      "field": {"kind": "fixed", "component": "Field", "parent": "advanced", "props": {"orientation": "horizontal"}, "bind": ["children"]},
+      "label": {"kind": "fixed", "component": "FieldLabel", "parent": "field", "bind": ["htmlFor", "children"]},
+      "condition": {"kind": "fixed", "component": "Select", "parent": "field", "props": {"contentAppearance": "compact"}, "bind": ["id", "options", "value", "onValueChange"]},
+      "reset": {"kind": "fixed", "parent": "tools", "component": "Button", "props": {"size": "sm", "variant": "ghost"}, "bind": ["disabled", "onClick", "children"]},
+      "table": {"kind": "fixed", "component": "DataTable", "props": {"headerAppearance": "subtle", "size": "mini", "stickyHeader": true, "framed": true, "scrollX": 990}, "bind": ["density", "aria-label", "rowKey", "columns", "dataSource", "pagination", "empty"]},
+      "rows": {"kind": "content", "source": "稳定 id、状态与业务列。密度明细为 content，紧凑为 default。", "required": true},
+      "empty": {"kind": "fixed", "component": "Empty", "bind": ["children"]},
+      "status": {"kind": "fixed", "component": "Badge", "props": {"size": "xs"}, "bind": ["variant", "children"]},
+      "actions": {"kind": "fixed", "component": "Cluster", "props": {"gap": "xs"}, "optional": true, "wrapper": true},
+      "detail": {"kind": "fixed", "component": "Button", "props": {"variant": "link", "size": "xs"}, "bind": ["onClick", "children"], "optional": true, "parent": "actions"},
+      "drawer": {"kind": "fixed", "component": "Drawer", "parent": "detail", "props": {"placement": "right", "size": "md"}, "bind": ["trigger", "open", "onOpenChange", "title", "description", "extra", "tabs", "children", "footer"]},
+      "detailBody": {"kind": "content", "parent": "drawer", "source": "当前记录对应的业务组件，按已选分区传入 children。", "required": true},
+      "info": {"kind": "fixed", "component": "InfoList", "parent": "drawer", "props": {"variant": "divided"}, "bind": ["items"], "optional": true, "defaultOff": true},
+      "detailTabs": {"kind": "fixed", "component": "Tabs", "parent": "drawer", "props": {"size": "sm", "appearance": "underline"}, "bind": ["aria-label", "value", "onValueChange", "options"], "optional": true, "defaultOff": true},
+      "createForm": {"kind": "fixed", "component": "Dialog", "parent": "drawer", "props": {"type": "form"}, "bind": ["trigger", "open", "onOpenChange", "title", "description", "tabs", "children", "footer"], "optional": true, "defaultOff": true},
+      "fields": {"kind": "content", "parent": "createForm", "source": "由业务提供字段、校验与表单状态，绑定到 children。", "required": true},
+      "formTabs": {"kind": "fixed", "component": "Tabs", "parent": "createForm", "props": {"size": "sm", "appearance": "underline"}, "bind": ["aria-label", "value", "onValueChange", "options"], "optional": true, "defaultOff": true},
+      "formField": {"kind": "fixed", "component": "Field", "parent": "createForm", "bind": ["invalid", "children"]},
+      "submit": {"kind": "fixed", "component": "Button", "parent": "createForm", "props": {"type": "submit"}, "bind": ["form", "loading", "children"]},
+      "action": {"kind": "fixed", "component": "Button", "props": {"variant": "link", "size": "xs"}, "bind": ["onClick", "children"], "optional": true, "parent": "actions"}
+    }
+  },
+  "task-summary": {
+    "title": "任务周期摘要",
+    "module": "metric-card-group",
+    "routes": ["table-list"],
+    "spec": "module/list-recipes.md",
+    "rule": "按周期统计任务数和按期闭环率。表格翻页不改变摘要，无对比数据时不显示趋势。",
+    "slots": {
+      "grid": {"kind": "fixed", "component": "Grid", "props": {"columns": 4}},
+      "metric": {"kind": "fixed", "component": "Metric", "props": {"size": "compact", "animate": true, "trendPlacement": "inline"}, "bind": ["label", "value", "unit", "trends", "hint"]},
+      "items": {"kind": "content", "source": "按当前周期汇总的已完成、进行中、按期闭环率和需跟进指标，保留单位与统计范围", "required": true}
+    }
+  },
+  "task-flow": {
+    "title": "任务流转趋势",
+    "module": "card-based-module",
+    "routes": ["table-list"],
+    "spec": "module/list-recipes.md",
+    "rule": "新增和完成用柱，累计净推进用右轴折线。切换范围时同步更新数据与期初基数。",
+    "slots": {
+      "container": {"kind": "fixed", "component": "Card", "props": {"variant": "compact"}, "bind": ["title", "description", "extra", "children", "aria-label"]},
+      "tools": {"kind": "fixed", "component": "Cluster", "props": {"gap": "xs"}, "optional": true},
+      "range": {"kind": "choice", "allowed": ["Select", "RadioGroup"], "default": ["Select"], "presets": {"Select": {"contentAppearance": "compact"}, "RadioGroup": {"appearance": "outlined"}}, "bind": ["options", "value", "onValueChange", "aria-label"], "parent": "tools"},
+      "chart": {"kind": "fixed", "component": "Chart", "props": {"type": "combo", "height": 196, "grid": true, "valueAxis": true, "yAxisLabelPosition": "inside", "xKey": "day", "series": [{"key": "completed", "label": "完成任务", "mark": "bar"}, {"key": "created", "label": "新增任务", "mark": "bar"}, {"key": "velocity", "label": "累计净推进", "mark": "line", "axis": "right"}]}, "bind": ["data", "aria-label"]},
+      "rows": {"kind": "content", "source": "按时间升序排列的 day、created、completed、velocity", "required": true},
+      "empty": {"kind": "fixed", "component": "Empty", "bind": ["children"]}
+    }
+  },
+  "task-distribution": {
+    "title": "模块分布与筛选",
+    "module": "card-based-module",
+    "routes": ["table-list"],
+    "spec": "module/list-recipes.md",
+    "rule": "按模块汇总，行按钮和任务表共用 moduleFilter。再次点击当前项或清除时仅重置模块条件。",
+    "slots": {
+      "container": {"kind": "fixed", "component": "Card", "props": {"variant": "compact"}, "bind": ["title", "description", "extra", "children", "aria-label"]},
+      "clear": {"kind": "fixed", "component": "Button", "props": {"variant": "link", "size": "xs"}, "bind": ["onClick", "children"], "optional": true},
+      "rows": {"kind": "content", "source": "模块唯一名称 name、任务数 count、占比 pct 与可选 tone。总数由当前周期各模块任务数相加得到", "required": true},
+      "select": {"kind": "content", "source": "原生 button，type=button，aria-pressed 与当前模块一致。只读时省略此交互和清除按钮", "optional": true},
+      "progress": {"kind": "fixed", "component": "Progress", "props": {"variant": "ticks"}, "bind": ["value", "tone", "label"]},
+      "empty": {"kind": "fixed", "component": "Empty", "bind": ["children"]}
+    }
+  },
+  "category-search-header": {
+    "layout": {"source": "layout/template-layout/regions.tsx", "component": "SearchHeader", "includes": ["tabs"]},
+    "title": "分类搜索头",
+    "module": "category-search-header",
+    "routes": ["search-articles", "search-projects", "search-applications"],
+    "spec": "module/list-recipes.md",
+    "rule": "按分类导航，关键词与各分类计数同源。切换时按业务保留查询，清空后重置页码。",
+    "slots": {
+      "frame": {"kind": "fixed", "component": "PageFrame", "bind": ["title", "description", "children"]},
+      "tabs": {"kind": "fixed", "component": "Tabs", "props": {"appearance": "underline", "size": "sm", "countAppearance": "pill"}, "bind": ["options", "value", "onValueChange", "aria-label"]},
+      "tools": {"kind": "fixed", "component": "Cluster", "props": {"gap": "sm"}},
+      "meta": {"kind": "fixed", "component": "Cluster", "props": {"gap": "xs"}},
+      "count": {"kind": "content", "source": "当前分类在分页前的匹配总数，保留零值", "required": true},
+      "clear": {"kind": "fixed", "component": "Button", "props": {"variant": "link", "size": "xs"}, "bind": ["onClick", "children"], "optional": true},
+      "search": {"kind": "fixed", "component": "Input", "props": {"inheritFontSize": true, "size": "sm"}, "bind": ["value", "onChange", "leadingIcon", "placeholder", "aria-label"]}
+    }
+  },
+  "search-card-grid": {
+    "title": "搜索卡片结果区",
+    "module": "card-based-module",
+    "routes": ["search-projects", "search-applications"],
+    "spec": "module/list-recipes.md",
+    "rule": "根据当前分类只装配 project-card 或 application-card。空状态替代网格并保留搜索头。",
+    "slots": {
+      "grid": {"kind": "fixed", "component": "Grid", "props": {"gap": "md"}, "bind": ["columns", "children"]},
+      "items": {"kind": "content", "source": "按稳定 id 遍历当前分类的结果，列数按容器容量在 3、2、1 之间变化", "required": true},
+      "empty": {"kind": "fixed", "component": "Empty", "bind": ["children"]}
+    }
+  },
+  "template-gallery": {
+    "title": "模板筛选与画廊",
+    "module": "card-based-module",
+    "routes": ["card-list"],
+    "spec": "module/list-recipes.md",
+    "rule": "每项调用 image-card。新建入口只放一处，表单由业务提供。筛选和计数从同一集合派生。",
+    "slots": {
+      "frame": {"kind": "fixed", "component": "PageFrame", "bind": ["title", "description", "extra", "children"]},
+      "create": {"kind": "fixed", "component": "Button", "bind": ["leadingIcon", "children"], "optional": true},
+      "createDialog": {"kind": "fixed", "component": "Dialog", "parent": "create", "props": {"type": "form"}, "bind": ["trigger", "open", "onOpenChange", "title", "description", "tabs", "children", "footer"]},
+      "fields": {"kind": "content", "parent": "createDialog", "source": "由业务提供字段、校验与表单状态，绑定到 children。", "required": true},
+      "formTabs": {"kind": "fixed", "component": "Tabs", "parent": "createDialog", "props": {"size": "sm", "appearance": "underline"}, "bind": ["aria-label", "value", "onValueChange", "options"], "optional": true, "defaultOff": true},
+      "field": {"kind": "fixed", "component": "Field", "parent": "createDialog", "bind": ["invalid", "children"]},
+      "submit": {"kind": "fixed", "component": "Button", "parent": "createDialog", "props": {"type": "submit"}, "bind": ["form", "children"]},
+      "filter": {"kind": "fixed", "component": "RadioGroup", "props": {"appearance": "segmented", "size": "mini"}, "bind": ["options", "value", "onValueChange", "aria-label"], "optional": true},
+      "count": {"kind": "content", "source": "当前筛选后模板数，不计新增入口", "required": true},
+      "grid": {"kind": "fixed", "component": "Grid", "bind": ["columns", "children", "style"]},
+      "items": {"kind": "content", "source": "稳定 id 和图片卡内容。按需提供启停状态。按容器容量排列。", "required": true},
+      "empty": {"kind": "fixed", "component": "Empty", "bind": ["children"]}
+    }
+  }
+}

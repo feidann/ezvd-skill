@@ -1,0 +1,36 @@
+.ezvd-metric-strip {
+  --strip-pad: var(--ui-density-row-padding);
+  --strip-gap: calc(2 * var(--strip-pad) + 1px);
+  display: flex;
+  container-type: inline-size;
+  overflow-x: auto;
+  flex-wrap: wrap;
+  gap: var(--strip-gap);
+  padding: var(--strip-pad);
+  border: 1px solid var(--ui-color-border-subtle);
+  border-radius: var(--ui-radius-control-lg);
+  background: var(--ui-color-surface-elevated);
+  min-inline-size: 0;
+}
+.ezvd-metric-strip > div {
+  position: relative;
+  min-inline-size: 0;
+}
+.ezvd-metric-strip > div > div {
+  inline-size: max-content;
+  white-space: nowrap;
+}
+.ezvd-metric-strip > div:not(:first-child)::before {
+  content: '';
+  position: absolute;
+  background: var(--ui-color-border-subtle);
+  inset-block: 0;
+  inset-inline-start: calc(-1 * var(--strip-pad) - 1px);
+  inline-size: 1px;
+}
+.ezvd-metric-strip > div[data-first]:not(:first-child)::before {
+  inset-inline: 0 auto;
+  inset-block: calc(-1 * var(--strip-pad) - 1px) auto;
+  inline-size: 100cqi;
+  block-size: 1px;
+}

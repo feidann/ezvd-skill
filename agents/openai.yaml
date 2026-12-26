@@ -1,0 +1,4 @@
+interface:
+  display_name: "EZVD 页面搭建"
+  short_description: "基于 EasyV 资产规范搭建后台页面，完成主题、布局、路由集成与网页验收交付"
+  default_prompt: "使用 $ezvd-skill 根据业务需求，在 output 中搭建并交付可运行的完整后台网页。"

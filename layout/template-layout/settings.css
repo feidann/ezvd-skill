@@ -1,0 +1,11 @@
+.ezvd-channel { inline-size: calc(var(--ui-space-6) * 3.5); white-space: nowrap; }
+.ezvd-option {
+  font-size: var(--ui-font-size-body);
+  font-weight: var(--ui-font-weight-medium);
+  color: var(--ui-color-text-primary);
+}
+.ezvd-hint {
+  margin-block-start: var(--ui-space-0-5);
+  font-size: var(--ui-font-size-caption);
+  color: var(--ui-color-text-tertiary);
+}

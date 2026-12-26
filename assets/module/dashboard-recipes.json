@@ -1,0 +1,138 @@
+{
+  "analysis-range": {
+    "title": "看板时间范围",
+    "module": "page-header",
+    "routes": ["analysis"],
+    "spec": "module/dashboard-recipes.md",
+    "rule": "复用页面唯一的 PageFrame.extra。省略日期选择时同步移除自定义选项。",
+    "slots": {
+      "frame": {"kind": "fixed", "component": "PageFrame", "bind": ["title", "description", "extra", "children"]},
+      "tools": {"kind": "fixed", "component": "Cluster", "props": {"gap": "xs"}},
+      "range": {"kind": "fixed", "component": "RadioGroup", "props": {"appearance": "outlined"}, "bind": ["options", "value", "onValueChange", "aria-label"]},
+      "custom": {"kind": "fixed", "component": "DatePicker", "props": {"range": true, "contentAppearance": "compact"}, "bind": ["value", "onValueChange", "aria-label"], "optional": true}
+    }
+  },
+  "analysis-metrics": {
+    "title": "可切换分析指标",
+    "module": "metric-card-group",
+    "routes": ["analysis"],
+    "spec": "module/dashboard-recipes.md",
+    "rule": "按稳定 id 单选，联动趋势标题、单位、图例与序列。每项一个 Metric。",
+    "slots": {
+      "grid": {"kind": "fixed", "component": "Grid", "props": {"columns": 4}},
+      "metric": {"kind": "fixed", "component": "Metric", "props": {"animate": true, "progressVariant": "ticks", "trendPlacement": "footer"}, "bind": ["label", "icon", "value", "selected", "onActivate", "progress", "progressTone", "trends", "footer"]},
+      "items": {"kind": "content", "source": "指标 id、名称、数值、单位、目标完成率、对比变化与方向", "required": true}
+    }
+  },
+  "trend-comparison": {
+    "title": "双期趋势对比",
+    "module": "card-based-module",
+    "routes": ["analysis"],
+    "spec": "module/dashboard-recipes.md",
+    "rule": "按同一粒度对齐本期和对比期，图例与汇总放在 Card.description。",
+    "slots": {
+      "container": {"kind": "fixed", "component": "Card", "props": {"variant": "compact"}, "bind": ["title", "description", "extra", "children"]},
+      "summary": {"kind": "content", "source": "时间范围、两期图例、汇总值和单位", "required": true},
+      "controls": {"kind": "fixed", "component": "Cluster", "props": {"gap": "xs"}, "optional": true},
+      "granularity": {"kind": "choice", "allowed": ["Select", "RadioGroup"], "default": ["RadioGroup"], "presets": {"Select": {"contentAppearance": "compact"}, "RadioGroup": {"appearance": "outlined"}}, "optional": true, "bind": ["options", "value", "onValueChange", "aria-label"], "parent": "controls"},
+      "comparison": {"kind": "choice", "allowed": ["Select", "RadioGroup"], "default": ["Select"], "presets": {"Select": {"contentAppearance": "compact"}, "RadioGroup": {"appearance": "outlined"}}, "optional": true, "bind": ["options", "value", "onValueChange", "aria-label"], "parent": "controls"},
+      "chart": {"kind": "fixed", "component": "Chart", "props": {"type": "area", "height": 204, "xKey": "date", "grid": true, "valueAxis": true, "yAxisLabelPosition": "inside", "legend": false, "curveSmoothness": 0.15}, "bind": ["data", "series", "aria-label"]},
+      "rows": {"kind": "content", "source": "date、current、previous，按本期时间升序排列", "required": true},
+      "empty": {"kind": "fixed", "component": "Empty"}
+    }
+  },
+  "allocation-flow": {
+    "title": "工时投入流向",
+    "module": "card-based-module",
+    "routes": ["analysis"],
+    "spec": "module/dashboard-recipes.md",
+    "rule": "单一统计口径可省略 controls。多层流向只从来源层汇总一次。",
+    "slots": {
+      "container": {"kind": "fixed", "component": "Card", "props": {"variant": "compact"}, "bind": ["title", "description", "extra", "children"]},
+      "controls": {"kind": "fixed", "component": "Cluster", "props": {"gap": "xs"}, "optional": true},
+      "scope": {"kind": "choice", "allowed": ["Select", "RadioGroup"], "default": ["Select"], "presets": {"Select": {"contentAppearance": "compact"}, "RadioGroup": {"appearance": "outlined"}}, "optional": true, "bind": ["options", "value", "onValueChange", "aria-label"], "parent": "controls"},
+      "chart": {"kind": "fixed", "component": "Chart", "props": {"type": "sankey", "height": 204, "xKey": "source", "targetKey": "target"}, "bind": ["data", "series", "aria-label", "formatValue"]},
+      "rows": {"kind": "content", "source": "source、target、value，统一计量单位", "required": true},
+      "empty": {"kind": "fixed", "component": "Empty"}
+    }
+  },
+  "project-schedule": {
+    "title": "项目阶段排期",
+    "module": "card-based-module",
+    "routes": ["analysis"],
+    "spec": "module/dashboard-recipes.md",
+    "rule": "阶段起止日期定义区间。单一排期可省略 controls。",
+    "slots": {
+      "container": {"kind": "fixed", "component": "Card", "props": {"variant": "compact"}, "bind": ["title", "description", "extra", "children"]},
+      "controls": {"kind": "fixed", "component": "Cluster", "props": {"gap": "xs"}, "optional": true},
+      "view": {"kind": "choice", "allowed": ["Select", "RadioGroup"], "default": ["Select"], "presets": {"Select": {"contentAppearance": "compact"}, "RadioGroup": {"appearance": "outlined"}}, "optional": true, "bind": ["options", "value", "onValueChange", "aria-label"], "parent": "controls"},
+      "chart": {"kind": "fixed", "component": "Chart", "props": {"type": "gantt", "height": 204, "grid": true, "legend": false, "xKey": "task", "startKey": "start", "endKey": "end"}, "bind": ["data", "series", "aria-label"]},
+      "rows": {"kind": "content", "source": "task、start、end，日期采用 YYYY-MM-DD", "required": true},
+      "empty": {"kind": "fixed", "component": "Empty"}
+    }
+  },
+  "workspace-actions": {
+    "title": "工作台页头操作",
+    "module": "page-header",
+    "routes": ["workspace"],
+    "spec": "module/dashboard-recipes.md",
+    "rule": "复用页面唯一的 PageFrame.extra。按路由与权限分别启用，无操作时省略整个组合。",
+    "slots": {
+      "frame": {"kind": "fixed", "component": "PageFrame", "bind": ["title", "description", "extra", "children"]},
+      "tools": {"kind": "fixed", "component": "Cluster", "props": {"gap": "xs"}},
+      "analysis": {"kind": "fixed", "component": "Button", "props": {"variant": "secondary"}, "bind": ["onClick", "children"], "optional": true},
+      "create": {"kind": "fixed", "component": "Button", "bind": ["leadingIcon", "onClick", "children"], "optional": true}
+    }
+  },
+  "workspace-summary": {
+    "title": "工作台指标摘要",
+    "module": "metric-card-group",
+    "routes": ["workspace"],
+    "spec": "module/dashboard-recipes.md",
+    "rule": "仅使用当前页要求的指标，按实际数量取一至四列。比较与说明按需提供。",
+    "slots": {
+      "grid": {"kind": "fixed", "component": "Grid", "bind": ["columns"]},
+      "metric": {"kind": "fixed", "component": "Metric", "props": {"size": "compact", "animate": true, "trendPlacement": "inline"}, "bind": ["label", "value", "trends", "hint"]},
+      "items": {"kind": "content", "source": "指标 id、名称、数值、趋势、统计范围说明", "required": true}
+    }
+  },
+  "priority-queue": {
+    "title": "近期优先任务",
+    "module": "list-module",
+    "routes": ["workspace"],
+    "spec": "module/dashboard-recipes.md",
+    "rule": "仅匹配可勾选任务，排除只读日程。按稳定 id 更新完成状态和计数。仅在业务支持时显示重置。",
+    "slots": {
+      "container": {"kind": "fixed", "component": "Card", "props": {"variant": "compact"}, "bind": ["title", "description", "extra", "children"]},
+      "actions": {"kind": "fixed", "component": "Cluster", "props": {"gap": "sm"}, "optional": true},
+      "reset": {"kind": "fixed", "component": "Button", "props": {"variant": "link", "size": "xs"}, "bind": ["onClick", "children"], "optional": true, "parent": "actions"},
+      "all": {"kind": "fixed", "component": "Button", "props": {"variant": "link"}, "bind": ["onClick", "children"], "optional": true, "parent": "actions"},
+      "items": {"kind": "content", "source": "每项含 id、任务名、截止日期与时间、完成状态、状态文案和可选标签", "required": true},
+      "check": {"kind": "fixed", "component": "Checkbox", "bind": ["checked", "onCheckedChange", "aria-label"]},
+      "tip": {"kind": "fixed", "component": "Tooltip", "props": {"side": "top"}, "bind": ["content", "children"], "optional": true},
+      "status": {"kind": "fixed", "component": "Badge", "props": {"size": "xs"}, "bind": ["variant", "children"]},
+      "tag": {"kind": "fixed", "component": "Tag", "props": {"appearance": "subtle", "size": "xs"}, "bind": ["children"], "optional": true},
+      "empty": {"kind": "fixed", "component": "Empty"}
+    }
+  },
+  "project-overview-table": {
+    "title": "工作台项目概览表",
+    "module": "table-module",
+    "routes": ["workspace"],
+    "spec": "module/dashboard-recipes.md",
+    "rule": "状态与关键词取交集，筛选改变时回到第一页。查看操作携带当前行 id。",
+    "slots": {
+      "container": {"kind": "fixed", "component": "Card", "props": {"variant": "compact"}, "bind": ["title", "description", "extra", "children"]},
+      "all": {"kind": "fixed", "component": "Button", "props": {"variant": "link"}, "bind": ["onClick", "children"], "optional": true},
+      "filters": {"kind": "fixed", "component": "Cluster", "props": {"gap": "xs"}, "optional": true},
+      "statusFilter": {"kind": "fixed", "component": "RadioGroup", "props": {"appearance": "segmented", "size": "mini"}, "bind": ["options", "value", "onValueChange", "aria-label"], "optional": true, "parent": "filters"},
+      "search": {"kind": "fixed", "component": "Input", "props": {"inheritFontSize": true, "size": "sm"}, "bind": ["leadingIcon", "value", "onChange", "placeholder", "aria-label"], "optional": true, "parent": "filters"},
+      "table": {"kind": "fixed", "component": "DataTable", "props": {"density": "content", "headerAppearance": "subtle", "stickyHeader": true, "framed": true, "size": "mini", "pagination": {"pageSize": 9}}, "bind": ["rowKey", "dataSource", "columns", "aria-label"]},
+      "rows": {"kind": "content", "source": "id、name、tag、owner、progress、status、due", "required": true},
+      "tag": {"kind": "fixed", "component": "Tag", "props": {"appearance": "subtle", "size": "xs"}, "bind": ["children"], "optional": true},
+      "progress": {"kind": "fixed", "component": "Progress", "props": {"variant": "ticks", "tickCount": 16}, "bind": ["tone", "value", "label"], "optional": true},
+      "status": {"kind": "fixed", "component": "Badge", "props": {"size": "xs"}, "bind": ["variant", "children"]},
+      "open": {"kind": "fixed", "component": "Button", "props": {"variant": "link", "size": "xs"}, "bind": ["aria-label", "onClick", "children"], "optional": true}
+    }
+  }
+}
